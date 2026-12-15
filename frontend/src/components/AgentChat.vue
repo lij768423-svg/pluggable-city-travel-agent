@@ -4,9 +4,9 @@
 // 2026-11-25 用户选定“对话加行程票”：左边是对话，理解结果写在右边的票上，取代聊天里的十二行表；
 // 猜的带虚线，点票上一项或输入框上面的一项，就在输入框上面展开选项。每轮回复都留着，写改了什么。
 import { computed, nextTick, ref, watch } from 'vue'
-import { PhArrowRight, PhArrowUp } from '@phosphor-icons/vue'
+import { PhArrowRight, PhArrowUp, PhSparkle } from '@phosphor-icons/vue'
 import type { CityInfo, Hotel, Meta, Understanding } from '../api'
-import { EXTRAS, extraTextFrom, useUnderstandingDraft } from '../understandingDraft'
+import { EXTRAS, QUICK_ASK, extraTextFrom, useUnderstandingDraft } from '../understandingDraft'
 import IssueList from './IssueList.vue'
 import OptionTray from './OptionTray.vue'
 import TripTicket, { type TicketCell } from './TripTicket.vue'
@@ -99,6 +99,8 @@ function onEnter(event: KeyboardEvent) {
   event.preventDefault()
   send()
 }
+// 一键推荐：不用说条件，票按默认情况填好，确认后才开始规划（和说一句话一样走“我是这么理解的”）
+function quick() { if (!props.busy && !props.disabled) emit('send', QUICK_ASK, []) }
 function suggest(text: string) {
   draft.value = text
   nextTick(() => { grow(); input.value?.focus() })
@@ -179,6 +181,7 @@ function edit(key: string) { tray.value = tray.value === key ? '' : key }
                 <p>好的，改了这几处：</p>
                 <ul><li v-for="line in changes(index)" :key="line">{{ line }}</li></ul>
               </template>
+              <p v-else-if="index === latest && text === QUICK_ASK">没问你要条件，先按最常见的情况配了一套，都写在票上。<span class="chat-guess">带虚线的</span>都是我猜的，点哪一项都能改，也可以直接告诉我；不用改就点“就这样，开始规划”。</p>
               <p v-else-if="index === latest">我是这么理解的，都写在票上。<span class="chat-guess">带虚线的</span>是我猜的，不对就直接告诉我，或者点那一项改。</p>
               <p v-else>我是这么理解的：{{ summary(index) }}</p>
               <IssueList v-if="index === latest && understanding" :issues="understanding.issues" :edits="edits" :busy="busy" />
@@ -195,7 +198,7 @@ function edit(key: string) { tray.value = tray.value === key ? '' : key }
           <textarea ref="input" v-model="draft" rows="1" aria-label="说说你想怎么玩" :disabled="busy || disabled" :placeholder="messages.length ? '还想改什么，直接说' : '说说你想怎么玩'" @input="grow" @keydown.enter.exact="onEnter" />
           <div class="composer-row"><span>{{ pending.length ? `改了 ${pending.length} 处，会和这句话一起发` : needsLogin ? '登录后就能发送，写好的话会保留' : 'Enter 发送，Shift + Enter 换行' }}</span><button type="submit" class="composer-send" :disabled="!canSend" :title="needsLogin ? '登录后发送' : undefined">发送<PhArrowUp :size="17" aria-hidden="true" /></button></div>
         </form>
-        <div v-if="!messages.length" class="pill-row tchat-suggestions"><button v-for="text in SUGGESTIONS" :key="text" type="button" class="pill" :disabled="disabled" @click="suggest(text)">{{ text }}</button></div>
+        <div v-if="!messages.length" class="pill-row tchat-suggestions"><button type="button" class="pill quick" :disabled="disabled" title="不用说条件，先按最常见的情况配一套，票上每一项都能改" @click="quick"><PhSparkle :size="16" weight="fill" aria-hidden="true" />一键推荐</button><button v-for="text in SUGGESTIONS" :key="text" type="button" class="pill" :disabled="disabled" @click="suggest(text)">{{ text }}</button></div>
       </div>
     </div>
     <TripTicket :city="city" :cells="ticketCells" :rows="ticketRows" :summary="ticketSummary" :note="ticketNote" :tearing="starting" :departing="!!departing" editable :active="tray" :blank="!understanding" :busy="busy" @edit="edit">

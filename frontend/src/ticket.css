@@ -218,6 +218,7 @@ dd.long button.ticket-value { display: -webkit-box; -webkit-line-clamp: 2; -webk
 .composer-send:active:not(:disabled) { transform: scale(.95); }
 .tchat-suggestions { margin-top: 16px; }
 .tchat-suggestions .pill { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.tchat-suggestions .pill.quick { gap: 7px; padding-left: 13px; background: var(--accent); color: #fff; font-weight: 500; }
 
 /* 切换规划方式：--mode-dir 为 1 是往右切到「自己选」，-1 是往左切回「跟 AI 说」 */
 .mode-leave-active { pointer-events: none; }
@@ -263,6 +264,7 @@ dd.long button.ticket-value { display: -webkit-box; -webkit-line-clamp: 2; -webk
   .chat-new:hover:not(:disabled) { color: var(--text); }
   .pill:not(.on):not(.plain):hover:not(:disabled), .ticket-back:hover:not(:disabled) { background: var(--fill-strong); }
   .pill.plain:hover:not(:disabled) { background: var(--fill); color: var(--text); }
+  .tchat-suggestions .pill.quick:hover:not(:disabled) { background: #383a35; }
   .seg-control button:hover:not(:disabled), .mode-switch button:hover, .detent-labels button:hover:not(:disabled), .tform-steps button:hover:not(:disabled) { color: var(--text); }
   .ticket-go:hover:not(:disabled) { background: #383a35; }
   .ticket-go:hover:not(:disabled) svg { transform: translateX(4px); }

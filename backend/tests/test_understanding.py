@@ -143,6 +143,18 @@ def test_budget_reads_as_a_trip_total_with_the_daily_average(places):
     assert budget.note == "没说预算，按每天 300 元 × 2 天估"
 
 
+def test_one_click_recommend_fills_the_ticket_without_the_model(places):
+    """一键推荐（2026-12-13）：只带城市、不带文字。不调模型，各项都是默认，起点不定，预检没有问题。"""
+    llm = MockLLM({})
+    result = understand("", {"city": "hangzhou"}, llm=llm, today=WEDNESDAY)
+    assert llm.calls == []
+    got = sources(result)
+    assert got.pop("city") == "form" and set(got.values()) == {"default"}
+    assert set(got) == {"start_date", "days", "companions", "familiarity", "budget", "transport", "hotel", "interests", "pace", "spice"}
+    assert (result.profile.days, result.profile.budget, result.profile.origin_known) == (2, 600, False)
+    assert result.issues == []
+
+
 def test_unknown_origin_means_open_days(places):
     result = understand("周末一日游", {"city": "hangzhou"}, llm=parsed(days=1), today=WEDNESDAY)
     assert result.profile.origin_known is False

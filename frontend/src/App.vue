@@ -11,6 +11,7 @@ import { getMeta, postPlan, understandPlan, type Understanding, getNavigation, g
 import PlanForm from './components/PlanForm.vue'
 import PlanConfirm from './components/PlanConfirm.vue'
 import AgentChat from './components/AgentChat.vue'
+import { spokenQuery } from './understandingDraft'
 import JourneyMark from './components/JourneyMark.vue'
 import { getCurrentPlan } from './api'
 import PlanProgress from './components/PlanProgress.vue'
@@ -706,7 +707,7 @@ async function understandAgent() {
   confirmBusy.value = true
   confirmError.value = ''
   try {
-    const understanding = await understandPlan(agentMessages.value.join('\n'), { city: draftCity.value.key }, agentPlaces.value)
+    const understanding = await understandPlan(spokenQuery(agentMessages.value), { city: draftCity.value.key }, agentPlaces.value)
     const replies = [...agentReplies.value]
     replies[agentMessages.value.length - 1] = understanding
     agentReplies.value = Array.from(replies, reply => reply ?? null)
@@ -728,7 +729,7 @@ function resetAgent() {
 
 function startAgentPlan() {
   if (!agentUnderstanding.value) return
-  run(planRequest({ query: agentMessages.value.join('\n'), form: { city: draftCity.value.key }, select_mode: 'llm', enable_repair: true, guide_mode: 'off' },
+  run(planRequest({ query: spokenQuery(agentMessages.value), form: { city: draftCity.value.key }, select_mode: 'llm', enable_repair: true, guide_mode: 'off' },
     agentUnderstanding.value))
 }
 

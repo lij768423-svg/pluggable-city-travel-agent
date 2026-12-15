@@ -4,6 +4,11 @@
 import { computed, ref, watch } from 'vue'
 import type { Hotel, Meta, Understanding, UnderstandingField, UnderstandingIssue } from './api'
 
+// 一键推荐（2026-12-13 用户）：这句只显示在对话里，不发给模型。没说别的话时发给后端的文字是空的，
+// 后端不调模型、不计“跟 AI 说”的次数，各项按默认填好；之后再说的话照常解析，后说的为准
+export const QUICK_ASK = '不知道怎么说，帮我推荐一套'
+export const spokenQuery = (messages: string[]) => messages.filter(text => text !== QUICK_ASK).join('\n')
+
 export const SOURCE = { said: '你说的', form: '你填的', inferred: '推断', default: '默认' } as const
 export const TRANSPORT: Record<string, string> = { taxi: '打车', transit: '公交地铁' }
 export const FOOD: Record<string, string> = { balanced: '顺路就好', local: '当地特色', quick: '快捷简餐', quality: '品质正餐' }
