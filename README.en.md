@@ -1,6 +1,6 @@
 # Xingji · A city travel planner for Web and MCP
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Example itinerary](#example-itinerary) · [Add a city](#add-a-city)
+[Official site](https://melancholy.live/) · [简体中文](README.md) · [Quick start](#quick-start) · [Example itinerary](#example-itinerary) · [Add a city](#add-a-city)
 
 Plan 1–5 days in a city through a web form or an MCP client, then explore each day on a map. **A model or rules pick the stops. OR-Tools orders them. The planner checks timing, walking distance and cost.**
 
@@ -10,7 +10,7 @@ Ten cities share one planner. Each brings its own configuration and data. [Try H
 
 ![Planning two days in Hangzhou, from the questionnaire to the schedule and map](docs/assets/hangzhou.gif)
 
-**Hangzhou · 2 days · 6 visits · 4 meals · estimated ¥457 per person.** Browser capture with pauses trimmed. This run used rule-based selection. The map shows stop order with estimated travel times. Road directions were unavailable.
+**Hangzhou · 2 days · 6 visits · 4 meals · estimated ¥368 per person.** Browser capture with pauses trimmed. Rules selected the stops and travel estimates informed the schedule. The map replays eight walking and driving routes returned by AMap, four per day.
 
 ## Quick start
 
@@ -41,16 +41,19 @@ cd ../backend
 TTA_OFFLINE=1 uv run uvicorn app.api:app --host 127.0.0.1 --port 18600
 ```
 
-**4. Open [Xingji](http://127.0.0.1:18600/) and try the demo**
+**4. Open [Xingji](http://127.0.0.1:18600/) and try the same preferences**
 
-- Choose **杭州** (Hangzhou) → **自己选** (questionnaire). Pick 自然风光 (nature) and 人文历史 (history). Keep the default pace and public transit.
+- Choose **杭州** (Hangzhou) → **自己选** (questionnaire). Pick 博物馆展览 (museums) and 人文历史 (history). Select 慢慢逛 (relaxed), 打车 (taxi) and 早点休息 (early finish).
 - Click 继续 (continue), enter `1000` per person and pick 当地特色 (local food). Continue, choose 2 天 (two days) and 朋友 (friends). Pick a date and leave the starting point open.
 - **Leave 补充说明 (extra notes) blank.** At the bottom, choose **规划设置** (settings) → **纯规则打分选点** (rule scoring) → **保存选择** (save) → **生成行程** (generate).
 
+> **The keyless demo shows markers and estimates.** To load road directions, configure `AMAP_WEB_KEY` and disable offline mode.
+>
 > Model selection is the default. Chat and free-text notes also use a model. With `TTA_OFFLINE=1`, model requests fail on a cache miss. If a missing SOCKS dependency blocks setup and an HTTP proxy is available, run `unset ALL_PROXY all_proxy` in this shell and retry the download and launch.
 
 ## How the planner makes decisions
 
+- **Quick suggestions.** Select 一键推荐 in chat to fill an editable trip ticket with defaults. This step uses no model. Confirming the trip uses model-based selection and requires a configured provider.
 - **Time windows.** The planner retrieves places from the city catalog, groups them by area and schedules visits around opening hours and travel time. It can try up to three repair rounds and flags gaps for review.
 - **Site boundaries.** Stops inside one attraction can share a visit. For linear sights such as Su Causeway, the next leg can start at the opposite end from the entrance.
 - **Editable days.** Preview costs and walking distance before swapping a restaurant or attraction or changing the pace of a day. Confirm or undo changes. Multi-day trips with no fixed origin can compare travel times from lodging areas.
@@ -63,12 +66,12 @@ The demo uses April 10–11, 2027. Selected stops are shown in local time.
 
 | Day | Time | Stop |
 | --- | --- | --- |
-| 1 | 09:00–11:30 | Jingci Temple |
-| 1 | 13:05–14:35 | Su Causeway |
-| 1 | 14:53–15:23 | Leifeng Pagoda |
-| 2 | 13:55–17:25 | Lingyin–Feilai Peak scenic area |
+| 1 | 09:30–10:15 | Su Dongpo Memorial Hall |
+| 1 | 10:33–13:03 | Hangzhou Museum |
+| 1 | 14:14–16:44 | Hu Qing Yu Tang Chinese Medicine Museum |
+| 2 | 13:33–16:03 | Hangzhou Confucius Temple |
 
-Admission ¥95 + meals ¥334 + estimated transport ¥28. Lodging and travel to Hangzhou are excluded. An open origin also excludes travel to the first and from the last stop. **All eight legs used estimates.** Check ferry connections separately. The dataset is a snapshot. Verify hours, reservations, fares and dietary needs.
+Admission ¥50 + meals ¥313 + estimated transport ¥5. Lodging and travel to Hangzhou are excluded. An open origin also excludes travel to the first and from the last stop. Loading directions did not recalculate the schedule or costs. The dataset is a snapshot. Verify hours, reservations, fares and dietary needs.
 
 [Questionnaire](docs/assets/preferences.webp) · [Planning progress](docs/assets/planning.webp)
 
